@@ -1,0 +1,69 @@
+VERSIÓN 2 — MODO LOCAL Y ONLINE
+
+Una computadora: escribe el primer nombre, pulsa Jugar en una computadora, agrega de 1 a 3 compañeros y pulsa Iniciar partida. La pantalla habilita las fichas del jugador de turno.
+
+Online: crea una sala online y comparte el código. Puedes combinar participantes remotos con jugadores agregados en la pantalla del creador. Cada pantalla solo controla sus propios jugadores.
+
+Se puede iniciar con 2 a 4 jugadores. Nueva partida permite volver al menú.
+
+Para actualizar Docker desde esta carpeta:
+docker rm -f ludo-aula
+docker build -t ludo-aula .
+docker run -d --name ludo-aula --restart unless-stopped -p 3000:3000 ludo-aula
+La actualización elimina las partidas del servidor anterior.
+
+LUDO / AULA — sin dado incorporado
+
+REQUISITO
+Node.js 20 o posterior. Sin dependencias, cuentas ni base de datos.
+
+INICIAR EN TU COMPUTADORA O VPS
+1. Descomprime el proyecto y entra a la carpeta ludo.
+2. Ejecuta: npm start
+3. Abre http://localhost:3000
+En una red local, los alumnos pueden abrir http://IP-DE-TU-COMPUTADORA:3000
+Todos deben usar la dirección del mismo servidor. localhost solo sirve en la propia máquina.
+
+VPS
+Copia la carpeta a tu VPS con Node instalado y ejecuta npm start.
+Usa un gestor como systemd para mantener el proceso activo.
+Configura tu proxy Nginx/Caddy para enviar tu dominio al puerto 3000 y habilita HTTPS.
+Sin proxy puedes probar con http://IP-DEL-VPS:3000 si el firewall permite el puerto.
+No se necesitan WebSockets: la aplicación sincroniza por HTTP cada 1,2 segundos.
+La variable PORT permite cambiar el puerto.
+
+DOCKER
+Desde la carpeta ludo:
+docker build -t ludo-aula .
+docker run -d --name ludo-aula --restart unless-stopped -p 3000:3000 ludo-aula
+
+OTROS HOSTS
+Requiere un servicio que ejecute Node.js de forma continua, con comando npm start.
+No funciona subiendo solo public/ a un alojamiento estático como GitHub Pages.
+Si usas una plataforma con varias instancias, configura UNA sola instancia: las salas viven en memoria.
+Los planes que suspenden aplicaciones inactivas pueden perder las partidas al reiniciar.
+
+EN CLASE
+El primer estudiante escribe su nombre y crea una sala: recibe Rojo.
+Comparte el enlace de invitación o código. Los siguientes reciben Verde, Amarillo y Azul.
+El creador pulsa Iniciar partida cuando están listos (2 a 4 jugadores).
+En su turno, cada alumno usa el dado que diseñó, introduce 1–6 y elige una ficha habilitada.
+No hay generador de dado en el juego. El número introducido se acepta de buena fe.
+Para una nueva partida crea otra sala en una pestaña nueva o cierra y abre la pestaña.
+Los nombres y mensajes se muestran como texto, sin interpretar HTML.
+
+REGLAS
+Cuatro fichas por color. Se sale con 6 y se repite al obtener 6.
+Las estrellas protegen frente a capturas. No hay bloqueos ni castigo por tres seises.
+La entrada en meta exige un número exacto. Gana quien llegue con sus cuatro fichas.
+Estas son reglas simplificadas; algunas variantes regionales del ludo difieren.
+
+LÍMITES
+Las salas y partidas se pierden cuando se reinicia el servidor.
+Recargar en la misma pestaña conserva el asiento. No borres los datos de sesión del navegador.
+No hay reemplazo ni salto de un jugador ausente: debe volver o crear una sala nueva.
+Cada sala admite de dos a cuatro jugadores. Puede haber varios grupos en distintas salas.
+No incluye moderación ni autenticación escolar. Comparte los códigos solo con tu clase.
+
+PRUEBAS
+npm test

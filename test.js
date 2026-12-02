@@ -1,0 +1,8 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');const {action,legal}=require('./game');
+const room=()=>({status:'playing',turn:0,roll:null,players:Array.from({length:4},(_,i)=>({name:'Alumno '+i,pieces:[-1,-1,-1,-1]}))});
+test('solo el jugador activo registra números enteros de 1 a 6',()=>{let r=room();for(const value of [0,7,2.5,'6'])assert.throws(()=>action(r,0,{type:'roll',value}));assert.throws(()=>action(r,1,{type:'roll',value:6}));});
+test('salir con seis, repetir y rechazar doble registro',()=>{let r=room();action(r,0,{type:'roll',value:6});assert.throws(()=>action(r,0,{type:'roll',value:6}));action(r,0,{type:'move',piece:0});assert.equal(r.players[0].pieces[0],0);assert.equal(r.turn,0);assert.equal(r.roll,null)});
+test('sin movimientos pasa al siguiente',()=>{let r=room();action(r,0,{type:'roll',value:3});assert.equal(r.turn,1)});
+test('captura fuera de seguro y protección en seguro',()=>{let r=room();r.players[0].pieces[0]=12;r.players[1].pieces[0]=1;action(r,0,{type:'roll',value:2});action(r,0,{type:'move',piece:0});assert.equal(r.players[1].pieces[0],-1);r=room();r.players[0].pieces[0]=12;r.players[1].pieces[0]=0;action(r,0,{type:'roll',value:1});action(r,0,{type:'move',piece:0});assert.equal(r.players[1].pieces[0],0)});
+test('meta exacta y ganador',()=>{let r=room();r.players[0].pieces=[57,57,57,56];assert.deepEqual(legal(r.players[0],2),[]);action(r,0,{type:'roll',value:1});action(r,0,{type:'move',piece:3});assert.equal(r.status,'finished')});
+test('partida de dos jugadores alterna sin asientos vacíos',()=>{const r=room();r.players=r.players.slice(0,2);action(r,0,{type:'roll',value:1});assert.equal(r.turn,1);action(r,1,{type:'roll',value:2});assert.equal(r.turn,0)});
